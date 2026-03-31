@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>David Bertozzi — Social Video Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dosis:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a08;
+    --cream: #f5f0e8;
+    --rust: #c94a2b;
+    --gold: #d4a843;
+    --warm-gray: #b8b0a0;
+    --card-bg: #141410;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Dosis', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--rust); border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: background 0.2s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--rust); border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%); opacity: 0.5;
+  }
+
+  /* Nav */
+  .nav-strip {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 60px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    position: sticky; top: 0;
+    background: rgba(10,10,8,0.95); backdrop-filter: blur(12px); z-index: 100;
+  }
+  .nav-logo { font-family: 'Dosis', sans-serif; font-size: 22px; letter-spacing: 0.05em; color: var(--cream); text-decoration: none; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warm-gray); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--cream); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+    align-items: end; padding: 0 60px 60px;
+    position: relative; border-bottom: 1px solid rgba(255,255,255,0.08); overflow: hidden;
+  }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 70% 40%, rgba(201,74,43,0.12) 0%, transparent 70%); pointer-events: none; }
+  .hero-number { position: absolute; top: 50px; right: 60px; font-family: 'Dosis', sans-serif; font-size: clamp(180px, 22vw, 320px); color: rgba(255,255,255,0.03); line-height: 1; user-select: none; letter-spacing: -0.02em; }
+  .hero-label { position: absolute; top: 48px; left: 60px; font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm-gray); }
+  .hero-left { padding-bottom: 20px; position: relative; z-index: 2; animation: fadeUp 0.8s ease 0.1s both; }
+  .hero-name { font-family: 'Dosis', sans-serif; font-size: clamp(72px, 10vw, 150px); line-height: 0.9; letter-spacing: -0.01em; margin-bottom: 32px; }
+  .hero-name span { display: block; color: var(--rust); }
+  .hero-tagline { font-family: 'Dosis', sans-serif;  font-size: clamp(18px, 2vw, 24px); color: var(--gold); max-width: 420px; line-height: 1.4; }
+  .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; position: relative; z-index: 2; animation: fadeUp 0.8s ease 0.3s both; }
+  .stat-pill { font-family: 'Dosis', sans-serif; font-size: 12px; letter-spacing: 0.1em; color: var(--warm-gray); border: 1px solid rgba(255,255,255,0.12); padding: 8px 20px; }
+  .stat-pill strong { color: var(--cream); font-weight: 500; }
+  .scroll-hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-family: 'Dosis', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-gray); display: flex; flex-direction: column; align-items: center; gap: 10px; animation: fadeIn 2s ease 1s both; }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--rust), transparent); animation: scrollPulse 2s ease infinite; }
+
+  /* Sections */
+  .section-header { padding: 80px 60px 40px; display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .section-title { font-family: 'Dosis', sans-serif; font-size: clamp(48px, 6vw, 80px); line-height: 1; letter-spacing: 0.02em; }
+  .section-accent { font-family: 'Dosis', sans-serif;  font-size: 18px; color: var(--warm-gray); }
+
+  .video-category { padding: 0 60px 60px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .category-label { font-family: 'Dosis', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--rust); padding: 32px 0 24px; display: flex; align-items: center; gap: 16px; }
+  .category-label::after { content: ''; flex: 1; height: 1px; background: rgba(201,74,43,0.25); }
+
+  /* Grid */
+  .video-grid { display: grid; gap: 2px; }
+  .video-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+
+  .video-card { background: var(--card-bg); display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Embed containers */
+  .embed-wrap {
+    width: 100%; background: #0d0d0b;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 420px;
+  }
+  .embed-wrap.instagram { padding: 16px 0; }
+  .embed-wrap.youtube iframe { width: 100%; aspect-ratio: 9/16; max-height: 560px; border: none; display: block; }
+  .embed-wrap.tiktok { min-height: 740px; align-items: flex-start; padding-top: 8px; }
+
+  /* Facebook fallback */
+  .facebook-link {
+    width: 100%; min-height: 300px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 40px 32px; text-decoration: none;
+    background: linear-gradient(135deg, #1a1a15 0%, #0d0d0b 100%);
+    transition: background 0.3s; cursor: pointer;
+  }
+  .facebook-link:hover { background: linear-gradient(135deg, #222218 0%, #141410 100%); }
+  .fb-play { width: 64px; height: 64px; border: 2px solid var(--rust); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--rust); transition: all 0.2s; }
+  .facebook-link:hover .fb-play { background: var(--rust); color: #fff; }
+  .fb-label { font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warm-gray); }
+  .fb-sub { font-family: 'Dosis', sans-serif; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.25); }
+
+  /* Card info */
+  .card-info { padding: 20px 24px; display: flex; justify-content: space-between; align-items: flex-end; background: var(--card-bg); border-top: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; }
+  .card-index { font-family: 'Dosis', sans-serif; font-size: 9px; letter-spacing: 0.15em; color: var(--warm-gray); margin-bottom: 6px; }
+  .card-title { font-family: 'Dosis', sans-serif;  font-size: clamp(14px, 1.3vw, 19px); color: var(--cream); line-height: 1.2; }
+  .card-views-num { font-family: 'Dosis', sans-serif; font-size: 32px; color: var(--rust); line-height: 1; text-align: right; }
+  .card-views-label { font-family: 'Dosis', sans-serif; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm-gray); text-align: right; }
+
+  /* About */
+  .about-section { padding: 80px 60px; display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .about-label { font-family: 'Dosis', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--rust); margin-bottom: 24px; }
+  .about-name-big { font-family: 'Dosis', sans-serif; font-size: clamp(48px, 5vw, 72px); line-height: 1; letter-spacing: 0.02em; }
+  .about-name-big em { display: block; font-style: normal; color: var(--rust); }
+  .about-bio { font-family: 'Dosis', sans-serif;  font-size: clamp(16px, 1.6vw, 22px); line-height: 1.65; color: var(--cream); margin-bottom: 48px; }
+  .expertise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 32px; }
+  .expertise-item { background: var(--card-bg); padding: 20px 24px; font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm-gray); border-left: 2px solid transparent; transition: all 0.2s; }
+  .expertise-item:hover { border-left-color: var(--rust); color: var(--cream); background: #1a1a15; }
+
+  /* Contact */
+  .contact-section { padding: 80px 60px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+  .contact-cta { font-family: 'Dosis', sans-serif; font-size: clamp(48px, 7vw, 100px); line-height: 0.95; letter-spacing: 0.01em; max-width: 600px; }
+  .contact-cta span { color: var(--rust); }
+  .contact-links { display: flex; flex-direction: column; gap: 16px; align-items: flex-end; }
+  .contact-link { font-family: 'Dosis', sans-serif; font-size: 13px; letter-spacing: 0.1em; color: var(--warm-gray); text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s; }
+  .contact-link:hover { color: var(--cream); border-color: var(--rust); background: rgba(201,74,43,0.08); }
+  .contact-link svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+
+  footer { padding: 24px 60px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; }
+  footer p { font-family: 'Dosis', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warm-gray); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 100px 32px 48px; }
+    .hero-right { align-items: flex-start; }
+    .hero-label { left: 32px; }
+    .nav-strip, .section-header, .video-category, .about-section, .contact-section, footer { padding-left: 32px; padding-right: 32px; }
+    .video-grid.cols-2 { grid-template-columns: 1fr; }
+    .about-section { grid-template-columns: 1fr; gap: 40px; }
+    .contact-section { flex-direction: column; align-items: flex-start; }
+    .contact-links { align-items: flex-start; }
+    .expertise-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav class="nav-strip">
+  <a href="#" class="nav-logo">DB</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-label">Social Video Portfolio</div>
+  <div class="hero-number">DB</div>
+  <div class="hero-left">
+    <h1 class="hero-name">David<span>Bertozzi</span></h1>
+    <p class="hero-tagline">Director-level social video & content strategy — platform-native storytelling at scale.</p>
+  </div>
+  <div class="hero-right">
+    <div class="stat-pill">10+ <strong>Years Experience</strong></div>
+    <div class="stat-pill">100M+ <strong>Global Audience</strong></div>
+    <div class="stat-pill">TikTok · Instagram · YouTube · Facebook</div>
+    <div class="stat-pill">Food · Culture · Lifestyle</div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-line"></div>Scroll</div>
+</section>
+
+<section id="work">
+  <div class="section-header">
+    <h2 class="section-title">Work</h2>
+    <span class="section-accent">Selected projects</span>
+  </div>
+
+  <!-- Crumb Bums -->
+  <div class="video-category">
+    <div class="category-label">Shot & Edited — Crumb Bums (Own Brand)</div>
+    <div class="video-grid cols-2">
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/DPEsDFqDnfM/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">01 / Crumb Bums</div>
+            <div class="card-title">Fig Cake</div>
+          </div>
+          <div>
+            <div class="card-views-label">Instagram Reel</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/DSRGmewDGAc/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">02 / Crumb Bums</div>
+            <div class="card-title">Maple Tahini Basque Cheesecake</div>
+          </div>
+          <div>
+            <div class="card-views-label">Instagram Reel</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/DTtc1TfDfgx/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">03 / Crumb Bums</div>
+            <div class="card-title">Chewy Molasses Sandwich Cookies</div>
+          </div>
+          <div>
+            <div class="card-views-label">Instagram Reel</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/DP1_avKjwGI/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">04 / Crumb Bums</div>
+            <div class="card-title">Cream Soaked Cinnamon Rolls</div>
+          </div>
+          <div>
+            <div class="card-views-label">Instagram Reel</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tasty -->
+  <div class="video-category">
+    <div class="category-label">Shot & Edited — Tasty Recipes</div>
+    <div class="video-grid cols-2">
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/C7xJsE6tbTX/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">03 / Tasty</div>
+            <div class="card-title">Blackened Chicken Nachos</div>
+          </div>
+          <div>
+            <div class="card-views-num">559K</div>
+            <div class="card-views-label">Views</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/CfHVNZ4j3Mf/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">04 / Tasty</div>
+            <div class="card-title">Fudgy Brownies</div>
+          </div>
+          <div>
+            <div class="card-views-num">3.4M</div>
+            <div class="card-views-label">Views</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Cookbook -->
+  <div class="video-category">
+    <div class="category-label">Shot & Edited — Cookbook Promotion</div>
+    <div class="video-grid cols-2">
+
+      <div class="video-card">
+        <a class="facebook-link" href="https://www.facebook.com/reel/1756155421920010" target="_blank" rel="noopener">
+          <div class="fb-play">▶</div>
+          <div class="fb-label">Watch on Facebook</div>
+          <div class="fb-sub">Facebook · Reel</div>
+        </a>
+        <div class="card-info">
+          <div>
+            <div class="card-index">05 / Cookbook</div>
+            <div class="card-title">Birthday Suit Cake</div>
+          </div>
+          <div>
+            <div class="card-views-num">810K</div>
+            <div class="card-views-label">Views</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/DKKzbIIOemC/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">06 / Cookbook</div>
+            <div class="card-title">Pickled Potato Salad</div>
+          </div>
+          <div>
+            <div class="card-views-num">985K</div>
+            <div class="card-views-label">Views</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Creative Strategy -->
+  <div class="video-category">
+    <div class="category-label">Creative Strategy</div>
+    <div class="video-grid cols-2">
+
+      <div class="video-card">
+        <div class="embed-wrap instagram">
+          <blockquote class="instagram-media"
+            data-instgrm-permalink="https://www.instagram.com/reel/C8z7jlqJA_H/"
+            data-instgrm-version="14"
+            style="background:#000;border:0;border-radius:0;margin:0 auto;max-width:340px;min-width:280px;width:calc(100% - 32px);padding:0;">
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">07 / Strategy</div>
+            <div class="card-title">Mango Peeler Hack</div>
+          </div>
+          <div>
+            <div class="card-views-num">318M</div>
+            <div class="card-views-label">Views</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="embed-wrap tiktok">
+          <blockquote
+            class="tiktok-embed"
+            cite="https://www.tiktok.com/@tasty/video/7212439154355899694"
+            data-video-id="7212439154355899694"
+            data-embed-from="oembed"
+            style="max-width:325px;min-width:280px;margin:0 auto;">
+            <section></section>
+          </blockquote>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-index">08 / Strategy</div>
+            <div class="card-title">Pom Pom Potatoes</div>
+          </div>
+          <div>
+            <div class="card-views-num">53M</div>
+            <div class="card-views-label">Views</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="section-header">
+    <h2 class="section-title">About</h2>
+  </div>
+  <div class="about-section">
+    <div>
+      <div class="about-label">Who I am</div>
+      <div class="about-name-big">David<em>Bertozzi</em></div>
+    </div>
+    <div>
+      <p class="about-bio">Director-level social video and content leader with 10+ years of experience developing platform-native video strategy, creator partnerships, and editorial-driven content for major digital media brands. Proven track record growing and engaging audiences of 100M+ globally, scaling creator talent pipelines, and leading cross-functional teams. Deep expertise in food, culture, and lifestyle storytelling across TikTok, Instagram, YouTube, and Facebook — with hands-on production ability and a strong entrepreneurial foundation as a brand founder.</p>
+      <div class="expertise-grid">
+        <div class="expertise-item">Platform-native Strategy</div>
+        <div class="expertise-item">Hands-on Production</div>
+        <div class="expertise-item">Creator Partnerships</div>
+        <div class="expertise-item">Editorial Direction</div>
+        <div class="expertise-item">Team Leadership</div>
+        <div class="expertise-item">Brand Founding</div>
+        <div class="expertise-item">Audience Growth</div>
+        <div class="expertise-item">Food & Culture</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-header">
+    <h2 class="section-title">Contact</h2>
+  </div>
+  <div class="contact-section">
+    <div class="contact-cta">Hit me<br><span>up.</span></div>
+    <div class="contact-links">
+      <a href="mailto:djbertozzi@gmail.com" class="contact-link">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        djbertozzi@gmail.com
+      </a>
+      <a href="https://instagram.com/crumbbumsbk" target="_blank" rel="noopener" class="contact-link">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        @crumbbumsbk
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>David Bertozzi — Social Video Portfolio</p>
+  <p>2025</p>
+</footer>
+
+<script async src="https://www.instagram.com/embed.js"></script>
+<script async src="https://www.tiktok.com/embed.js"></script>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+  });
+  (function tick() {
+    rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+    requestAnimationFrame(tick);
+  })();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.background = '#d4a843');
+    el.addEventListener('mouseleave', () => cursor.style.background = '#c94a2b');
+  });
+  if (window.instgrm) window.instgrm.Embeds.process();
+</script>
+</body>
+</html>
